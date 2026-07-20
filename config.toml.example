@@ -1,0 +1,83 @@
+# obsidian-clipper 配置文件
+# 拷贝到 ~/.config/obsidian-clipper/config.toml 后按需修改，或跑 `python3 clip.py init`。
+# 全部服务 key 留空 = 纯匿名模式（仅 Jina），开箱即用。
+
+[vault]
+# Obsidian vault 根目录绝对路径。留空则按以下顺序自动探测：
+#   1. 环境变量 OBSIDIAN_CLIPPER_VAULT
+#   2. 配置文件本字段
+#   3. 扫描常见路径下含 .obsidian/ 的目录（首次运行交互式确认）
+path = ""
+
+[services]
+# Jina Reader API key（免费注册：https://jina.ai/）。留空走匿名 20 RPM。
+jina_api_key = ""
+# Firecrawl API key（免费 1000 credits/月：https://firecrawl.dev）。留空则跳过该级。
+firecrawl_api_key = ""
+# 自部署的 magic-html-api 地址（中文站微信/知乎专用）。留空则跳过该级。
+magic_html_url = ""
+
+[quality]
+# 正文去 markdown 标记后最少字数，不达标触发降级
+min_words = 200
+
+[frontmatter]
+date_format = "%Y-%m-%d"
+default_tags = ["clipping"]
+
+# =========================================================================
+# 路径模板系统（文章 + 图片 共用同一套变量，内部统一规则）
+# ---------------------------------------------------------------------------
+# 可用变量（所有模板通用）：
+#   {noteName}   文章标题（已做文件名安全化）
+#   {date}       剪藏日期，如 2026-07-19
+#   {tag}        --tag 传入的标签（无则空）
+#   {site}       来源站点，如 mp.weixin.qq.com（去 www. 前缀）
+#   {YYYY}{MM}{DD}  年/月/日，如 2026 / 07 / 19
+#   {timestamp}  精确到秒，如 20260719-143501
+# 未知变量留空。每段自动做文件名安全化。
+# =========================================================================
+
+[paths]
+# 文章路径模板（相对 vault 根）。最后一段 = 文件名主体，前面 = 目录。
+# 文件最终落盘：<模板>.md
+#
+# 示范（任选其一或自由组合）：
+note_template = "Clippings/{noteName}"
+#   "Clippings/{noteName}"                        按默认目录，标题做文件名（默认）
+#   "Clippings/{tag}/{noteName}"                  按 tag 分子目录
+#   "Clippings/{date}/{noteName}"                 按日期分子目录
+#   "Clippings/{site}/{noteName}"                 按来源站点分子目录
+#   "{YYYY}/{MM}/{noteName}"                      按年/月归档
+#   "Inbox/{noteName}"                            统一进 Inbox 待整理
+
+[images]
+# 图片离线下载（默认开）。命令行 --no-images 可临时关闭；转换需 Pillow，未装则保持原格式
+enabled = true
+
+# 附件「根」目录（留空 → 读 vault/.obsidian/app.json 的 attachmentFolderPath → 回退 "attachments"）
+folder = ""
+
+# 附件根下的固定子目录（你指定的命名，如 "image"；可多级 "a/b"；留空则不加这一层）
+# 例：folder=attachments、subdir=image、date_layout=day
+#     → attachments/image/2026/07/19/xxx.webp
+subdir = ""
+
+# 再按日期分层（所有文章图按日期归档到 subdir 下）
+#   "day"（默认）.../image/2026/07/19/
+#   "month"      .../image/2026/07/
+#   "year"       .../image/2026/
+#   "none"       直接进 subdir（不分日期）
+date_layout = "day"
+
+# 转换格式：webp（默认，最省空间）/ jpeg（有损）/ original（不转换）
+convert_to = "webp"
+# webp/jpeg 质量（0-95）
+quality = 80
+# 文件名格式：timestamp（如 20260719-143501-a1b2c3.webp）/ hash（纯 url hash）
+name_format = "timestamp"
+concurrency = 4
+# 是否带 Referer（反防盗链，微信/知乎等站必需）
+referer = true
+timeout_sec = 30
+max_size_mb = 10

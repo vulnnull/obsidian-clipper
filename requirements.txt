@@ -1,0 +1,3 @@
+# obsidian-clipper Python 依赖
+# 图片转 webp/jpeg 需要 Pillow；不装则图片保持原格式（其他功能不受影响）
+Pillow>=10.0
